@@ -1,0 +1,45 @@
+name: Build Hamed X
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.11.1'
+
+      - name: Extract project
+        run: |
+          mkdir project
+          unzip -q ./*.zip -d project
+
+      - name: Build APK
+        run: |
+          ROOT="$(find project -name gradlew -type f -print -quit)"
+          test -n "$ROOT"
+          cd "$(dirname "$ROOT")"
+          if [ ! -f debug.keystore ]; then
+            keytool -genkeypair -keystore debug.keystore \
+              -alias androiddebugkey -storepass android \
+              -keypass android -keyalg RSA -validity 10000 \
+              -dname "CN=Android Debug,O=Android,C=US"
+          fi
+          gradle assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Hamed-X-APK
+          path: project/**/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
