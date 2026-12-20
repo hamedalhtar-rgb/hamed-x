@@ -1,3 +1,4 @@
+
 name: Build Hamed X
 
 on:
@@ -35,6 +36,8 @@ jobs:
               -keypass android -keyalg RSA -validity 10000 \
               -dname "CN=Android Debug,O=Android,C=US"
           fi
+          mkdir -p app/src/main/res/mipmap
+          echo '<vector xmlns:android="http://schemas.android.com/apk/res/android" android:width="48dp" android:height="48dp" android:viewportWidth="24" android:viewportHeight="24"><path android:fillColor="#2563EB" android:pathData="M0,0h24v24h-24z"/><path android:fillColor="#FFFFFF" android:pathData="M5,5 L9,5 L12,9 L15,5 L19,5 L14,12 L19,19 L15,19 L12,15 L9,19 L5,19 L10,12 Z"/></vector>' > app/src/main/res/mipmap/ic_launcher.xml
           gradle assembleDebug
 
       - name: Upload APK
